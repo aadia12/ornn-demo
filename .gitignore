@@ -19,3 +19,6 @@ data/raw/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local notes for Claude Code sessions; kept on this machine, not published
+CLAUDE.md

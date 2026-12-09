@@ -744,9 +744,13 @@ with st.expander("Calibration from OCPI data"):
         )
 
 with st.expander("About this dashboard and methodology"):
-    # f-string: the simulation count tracks the Simulated futures slider rather
-    # than being hardcoded. Any dollar sign added here must be escaped as \$,
-    # since Streamlit reads a bare $...$ as LaTeX.
+    # f-string: the simulation count, GPU count and history span all come from
+    # the sliders and the stored CSV rather than being hardcoded, since the daily
+    # pull keeps extending the history. Any dollar sign added here must be
+    # escaped as \$, since Streamlit reads a bare $...$ as LaTeX.
+    h_first, h_last = history["settle_date"].min(), history["settle_date"].max()
+    fmt_day = lambda d: f"{d:%B} {d.day}, {d.year}"  # %-d isn't portable to Windows
+    h_months = max(1, round((h_last - h_first).days / 30.4))
     st.markdown(
         f"""
 **Purpose:** A dashboard for hedging GPU compute costs with the Ornn
@@ -754,17 +758,18 @@ Compute Price Index (OCPI). It answers the question a buyer committing to
 hundreds of GPUs would ask: how much of my budget risk can an OCPI hedge
 remove, and what does that depend on?
 
-**Data:** Daily settled OCPI values for five GPUs, pulled from Ornn's free
-public API. A GitHub Action pulls the data every weekday and merges it into
-a local history, so the series keeps growing past the free tier's rolling
-three-month window.
+**Data:** Daily settled OCPI values for the {len(gpus)} GPUs on Ornn's free
+public API. The free tier only serves a rolling three-month window, so a
+GitHub Action pulls the index every weekday and merges it into a stored
+history that keeps growing. It now runs from {fmt_day(h_first)} to
+{fmt_day(h_last)}; GPUs added to the free tier later have shorter histories.
 
 **Simulation methodology:**
 - The model simulates {n_sims:,} possible futures, each a path of monthly
   prices over the contract length.
 - The index follows a random walk in log price, with volatility calibrated
-  from the OCPI history and no assumed drift, since three months of a
-  rising market can't support a view on direction.
+  from the OCPI history and no assumed drift, since a few months of data
+  can't support a view on direction.
 - The buyer's price gets a shock that is ρ times the index's shock plus
   independent noise, so the two move together only partly.
 - The hedge is a strip of monthly swaps locked at today's OCPI. When the
@@ -775,8 +780,9 @@ three-month window.
   with and without the hedge, then compares the two distributions.
 
 **Limitations:**
-- **Short history:** The free API provides only three months of data,
-  covering a single rising-price regime.
+- **Short history:** About {h_months} months of daily data so far. That's
+  too short to estimate a trend or to see how volatility behaves across a
+  full market cycle.
 - **ρ is an assumption, not a measurement:** A real buyer doesn't pay the
   index. They pay their own provider in their own region, and that price
   can drift from a blended global index because of regional supply and

@@ -2,6 +2,8 @@
 
 **An interactive dashboard that measures how much of a GPU buyer's budget risk a hedge on the Ornn Compute Price Index (OCPI) can remove, and what that depends on.**
 
+**Try it: [ocpi-hedging-dashboard-aadi.streamlit.app](https://ocpi-hedging-dashboard-aadi.streamlit.app/)**
+
 ![The dashboard: scenario, headline metrics, cost distribution with and without the hedge, and simulated index paths](docs/images/dashboard.png)
 
 ## The question
@@ -37,7 +39,7 @@ Every input is a control: GPU, number of GPUs, contract length, correlation, vol
 
 ## Limitations
 
-- **Short history** from a single market regime.
+- **Short history.** Daily data only goes back to June 20, 2026, too short to estimate a trend or see how volatility behaves across a full market cycle.
 - **ρ is an assumption, not a measurement.** Measuring it needs buyers' actual prices by region and provider, so it stays a slider.
 - **No forward curve.** Forward marks aren't on the free tier, so swaps lock at today's spot price.
 - **Point settlement.** Each month settles on one index value. A real contract would settle on the monthly average, as energy swaps do.
